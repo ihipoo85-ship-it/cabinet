@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Партнёрский кабинет — Мануфактура</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#eef4fb; --surface:#fff; --surface2:#f0f6ff; --border:#c8daf0;
+    --accent:#2563eb; --accent2:#3b82f6; --accent-light:#dbeafe;
+    --text:#1e293b; --muted:#64748b;
+    --done:#16a34a; --done-light:#dcfce7;
+    --orange:#f97316; --orange-light:#fff7ed;
+    --danger:#dc2626; --danger-light:#fef2f2;
+    --shadow:0 2px 12px rgba(37,99,235,0.08);
+    --shadow-hover:0 6px 24px rgba(37,99,235,0.15);
+    --r:12px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+  /* ══ SCREENS ══ */
+  .screen{display:none;min-height:100vh;flex-direction:column;}
+  .screen.active{display:flex;}
+
+  /* ══ LOGIN ══ */
+  #screen-login{
+    align-items:center;justify-content:center;padding:24px;
+    background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);
+    position:relative;overflow:hidden;
+  }
+  #screen-login::before{
+    content:'';position:absolute;width:700px;height:700px;
+    background:radial-gradient(circle,rgba(37,99,235,0.20) 0%,transparent 70%);
+    top:-200px;right:-150px;pointer-events:none;
+  }
+  #screen-login::after{
+    content:'';position:absolute;width:450px;height:450px;
+    background:radial-gradient(circle,rgba(59,130,246,0.12) 0%,transparent 70%);
+    bottom:-100px;left:-80px;pointer-events:none;
+  }
+  .login-box{
+    background:var(--surface);border-radius:20px;padding:44px 40px;
+    width:100%;max-width:430px;box-shadow:0 24px 64px rgba(0,0,0,0.35);
+    position:relative;z-index:1;
+  }
+  .login-logo{display:flex;align-items:center;gap:12px;margin-bottom:32px;}
+  .login-logo-icon{
+    width:44px;height:44px;background:var(--accent);border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Playfair Display',serif;font-size:20px;color:#fff;font-weight:700;
+  }
+  .login-logo-text{}
+  .login-logo-brand{font-family:'Playfair Display',serif;font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--accent);line-height:1;}
+  .login-logo-sub{font-size:13px;font-weight:700;color:var(--text);margin-top:2px;}
+  .login-box h2{font-size:24px;font-weight:800;margin-bottom:5px;letter-spacing:-0.4px;}
+  .login-box>p{color:var(--muted);font-size:13px;margin-bottom:28px;line-height:1.6;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:11px;font-weight:800;color:var(--text);margin-bottom:7px;letter-spacing:0.06em;text-transform:uppercase;}
+  .field input,.field select,.field textarea{
+    width:100%;padding:11px 14px;border:1.5px solid var(--border);
+    border-radius:10px;font-size:14px;font-family:'Manrope',sans-serif;
+    outline:none;transition:border-color 0.2s,background 0.2s;background:var(--bg);color:var(--text);
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(37,99,235,0.10);}
+  .field textarea{resize:vertical;min-height:80px;line-height:1.6;}
+  .field select{cursor:pointer;}
+  .field-req{color:var(--danger);}
+  .btn-primary{
+    width:100%;padding:13px;background:var(--accent);color:#fff;
+    border:none;border-radius:10px;font-size:14px;font-weight:800;font-family:'Manrope',sans-serif;
+    cursor:pointer;transition:all 0.2s;letter-spacing:0.01em;
+    box-shadow:0 4px 14px rgba(37,99,235,0.3);
+  }
+  .btn-primary:hover{background:#1d4ed8;transform:translateY(-1px);box-shadow:0 8px 24px rgba(37,99,235,0.35);}
+  .btn-primary:active{transform:scale(0.98);}
+  .login-hint{text-align:center;margin-top:18px;font-size:12px;color:var(--muted);background:var(--bg);border-radius:9px;padding:11px 14px;border:1px solid var(--border);}
+  .login-hint b{color:var(--text);font-weight:700;}
+  .login-error{display:none;background:var(--danger-light);color:var(--danger);border-radius:9px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:16px;border:1px solid rgba(220,38,38,0.2);}
+
+  /* ══ APP HEADER ══ */
+  .app-header{
+    background:var(--surface);border-bottom:1.5px solid var(--border);
+    padding:0 40px;height:62px;display:flex;align-items:center;
+    justify-content:space-between;position:sticky;top:0;z-index:100;
+    box-shadow:var(--shadow);
+  }
+  .header-logo{display:flex;align-items:center;gap:10px;cursor:default;}
+  .header-logo-icon{
+    width:34px;height:34px;background:var(--accent);border-radius:9px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Playfair Display',serif;font-size:16px;color:#fff;font-weight:700;
+  }
+  .header-brand{font-family:'Playfair Display',serif;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--accent);line-height:1;}
+  .header-sub{font-size:12px;font-weight:700;color:var(--muted);margin-top:1px;}
+  .header-right{display:flex;align-items:center;gap:14px;}
+  .header-user{display:flex;align-items:center;gap:9px;}
+  .avatar{
+    width:36px;height:36px;border-radius:50%;background:var(--accent-light);
+    color:var(--accent);font-weight:800;font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+    border:2px solid rgba(37,99,235,0.2);
+  }
+  .header-username{font-size:13px;font-weight:700;color:var(--text);}
+  .btn-logout{
+    font-size:12px;font-weight:700;color:var(--muted);background:var(--surface);
+    border:1.5px solid var(--border);cursor:pointer;font-family:'Manrope',sans-serif;
+    padding:7px 14px;border-radius:8px;display:flex;align-items:center;gap:6px;transition:all 0.2s;
+  }
+  .btn-logout:hover{color:var(--text);border-color:var(--accent);background:var(--accent-light);}
+
+  /* ══ NAV TABS ══ */
+  .nav-tabs{background:var(--surface);border-bottom:1.5px solid var(--border);display:flex;padding:0 40px;gap:4px;}
+  .nav-tab{
+    padding:16px 20px;font-size:13px;font-weight:700;color:var(--muted);
+    cursor:pointer;border-bottom:2.5px solid transparent;transition:all 0.2s;
+    user-select:none;display:flex;align-items:center;gap:8px;margin-bottom:-1.5px;
+  }
+  .nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+  .nav-tab:hover:not(.active){color:var(--text);}
+  .nav-badge{
+    background:var(--accent);color:#fff;font-size:10px;font-weight:800;
+    padding:2px 7px;border-radius:99px;min-width:19px;text-align:center;
+  }
+
+  /* ══ CONTENT ══ */
+  .content{padding:28px 40px;max-width:1140px;width:100%;margin:0 auto;flex:1;}
+
+  /* ══ PANELS ══ */
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;animation:fadeUp 0.3s ease forwards;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ══ CARDS ══ */
+  .card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow);transition:all 0.2s;}
+  .card:hover{border-color:var(--accent2);box-shadow:var(--shadow-hover);}
+  .card-lg{padding:26px 28px;}
+  .card-title{font-size:15px;font-weight:800;margin-bottom:20px;display:flex;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1.5px solid var(--border);}
+  .card-title-icon{font-size:18px;}
+
+  /* ══ HIGHLIGHT BOXES ══ */
+  .highlight-box{background:var(--accent-light);border:1.5px solid rgba(37,99,235,0.25);border-radius:14px;padding:16px 20px;margin-bottom:16px;}
+  .highlight-box p{font-size:13.5px;line-height:1.75;}
+  .highlight-box strong{color:var(--accent);}
+  .highlight-box.orange{background:var(--orange-light);border-color:rgba(249,115,22,0.3);}
+  .highlight-box.orange strong{color:var(--orange);}
+  .highlight-box.green{background:var(--done-light);border-color:rgba(22,163,74,0.3);}
+  .highlight-box.green strong{color:var(--done);}
+
+  /* ══ FORM ══ */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .field-full{grid-column:1/-1;}
+  .form-footer{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:18px;border-top:1.5px solid var(--border);}
+  .form-note{font-size:12px;color:var(--muted);}
+  .btn-submit{
+    padding:12px 28px;background:var(--accent);color:#fff;border:none;
+    border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;
+    font-family:'Manrope',sans-serif;display:flex;align-items:center;gap:8px;
+    box-shadow:0 4px 14px rgba(37,99,235,0.25);transition:all 0.2s;
+  }
+  .btn-submit:hover{background:#1d4ed8;transform:translateY(-1px);box-shadow:0 8px 24px rgba(37,99,235,0.35);}
+  .btn-submit:active{transform:scale(0.98);}
+
+  /* ══ STATS ══ */
+  .stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+  .stat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);transition:all 0.2s;}
+  .stat-card:hover{border-color:var(--accent2);transform:translateY(-2px);box-shadow:var(--shadow-hover);}
+  .stat-label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:7px;}
+  .stat-value{font-size:26px;font-weight:800;font-family:'Playfair Display',serif;letter-spacing:-0.5px;}
+  .sv-blue{color:var(--accent);}
+  .sv-amber{color:var(--orange);}
+  .sv-green{color:var(--done);}
+  .sv-muted{color:var(--muted);}
+  .stat-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+
+  /* ══ DEALS ══ */
+  .deals-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap;}
+  .deals-count{font-size:13px;color:var(--muted);font-weight:600;}
+  .filter-group{display:flex;gap:6px;flex-wrap:wrap;}
+  .filter-btn{
+    padding:6px 14px;border-radius:8px;border:1.5px solid var(--border);
+    font-size:12px;font-weight:700;cursor:pointer;background:var(--surface);
+    color:var(--muted);transition:all 0.2s;font-family:'Manrope',sans-serif;
+  }
+  .filter-btn:hover{border-color:var(--accent2);color:var(--text);}
+  .filter-btn.active{background:var(--accent-light);color:var(--accent);border-color:rgba(37,99,235,0.35);}
+  .deal-card{
+    background:var(--surface);border:1.5px solid var(--border);border-radius:14px;
+    padding:18px 22px;margin-bottom:10px;cursor:pointer;
+    transition:all 0.2s;display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;
+    box-shadow:var(--shadow);
+  }
+  .deal-card:hover{border-color:var(--accent2);transform:translateY(-2px);box-shadow:var(--shadow-hover);}
+  .deal-name{font-weight:800;font-size:15px;margin-bottom:5px;letter-spacing:-0.2px;}
+  .deal-meta{font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+  .deal-meta-chip{display:flex;align-items:center;gap:4px;}
+  .deal-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+  .deal-id{font-size:11px;color:var(--muted);font-family:monospace;letter-spacing:0.5px;}
+
+  /* ══ BADGES ══ */
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;}
+  .badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+  .badge-new{background:var(--accent-light);color:var(--accent);}
+  .badge-progress{background:var(--orange-light);color:var(--orange);}
+  .badge-win{background:var(--done-light);color:var(--done);}
+  .badge-loss{background:var(--danger-light);color:var(--danger);}
+
+  /* ══ DETAIL ══ */
+  .detail-back{
+    display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;
+    color:var(--accent);cursor:pointer;margin-bottom:22px;background:var(--accent-light);
+    border:1.5px solid rgba(37,99,235,0.25);padding:8px 16px;border-radius:9px;
+    font-family:'Manrope',sans-serif;transition:all 0.2s;
+  }
+  .detail-back:hover{background:#c7d7fb;border-color:var(--accent);}
+  .detail-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:16px;}
+  .detail-title{font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px;}
+  .detail-id{font-size:12px;color:var(--muted);font-family:monospace;}
+  .detail-body{display:grid;grid-template-columns:1fr 300px;gap:16px;}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .info-cell{background:var(--bg);border:1.5px solid var(--border);border-radius:11px;padding:14px 16px;}
+  .info-cell label{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:5px;}
+  .info-cell span{font-size:14px;font-weight:700;}
+
+  /* ══ TIMELINE ══ */
+  .timeline-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:22px;box-shadow:var(--shadow);}
+  .timeline-head{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:20px;}
+  .tl-item{display:flex;gap:14px;margin-bottom:20px;position:relative;}
+  .tl-item:not(:last-child)::before{content:'';position:absolute;left:10px;top:25px;bottom:-12px;width:2px;background:var(--border);}
+  .tl-dot{width:22px;height:22px;border-radius:50%;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;border:2px solid var(--border);background:var(--surface);position:relative;z-index:1;font-size:11px;}
+  .tl-dot.done{border-color:var(--done);background:var(--done);color:#fff;}
+  .tl-dot.active{border-color:var(--accent);background:var(--accent);color:#fff;}
+  .tl-dot.pending{border-color:var(--border);background:var(--bg);}
+  .tl-body{flex:1;padding-top:1px;}
+  .tl-label{font-size:13px;font-weight:800;margin-bottom:2px;}
+  .tl-label.done{color:var(--done);}
+  .tl-label.active{color:var(--accent);}
+  .tl-label.pending{color:var(--muted);}
+  .tl-time{font-size:11px;color:var(--muted);margin-bottom:5px;}
+  .tl-comment{font-size:12px;color:var(--text);background:var(--bg);padding:9px 12px;border-radius:8px;border-left:3px solid var(--border);line-height:1.6;}
+  .tl-comment.done{border-left-color:var(--done);}
+  .tl-comment.active{border-left-color:var(--accent);}
+
+  /* ══ EMPTY ══ */
+  .empty-state{text-align:center;padding:60px 24px;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;box-shadow:var(--shadow);}
+  .empty-state-icon{font-size:48px;display:block;margin-bottom:14px;opacity:0.3;}
+  .empty-state h3{font-size:16px;font-weight:800;color:var(--text);margin-bottom:6px;}
+  .empty-state p{font-size:13px;color:var(--muted);}
+
+  /* ══ TOAST ══ */
+  .toast{
+    display:none;position:fixed;bottom:28px;right:28px;
+    background:var(--text);color:#fff;padding:14px 20px;border-radius:12px;
+    font-size:13px;font-weight:700;z-index:999;box-shadow:0 8px 30px rgba(0,0,0,0.25);
+    align-items:center;gap:10px;max-width:360px;
+    animation:toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .toast.show{display:flex;}
+  .toast-icon{font-size:18px;flex-shrink:0;}
+  @keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+  /* ══ SOCIAL BTNS ══ */
+  .social-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;}
+  .social-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;transition:all 0.2s;border:1.5px solid;}
+  .social-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover);}
+  .btn-tg{background:#e8f4fd;border-color:#0088cc;color:#0088cc;}
+  .btn-tg:hover{background:#0088cc;color:#fff;}
+  .btn-vk{background:#e8f0ff;border-color:#0077ff;color:#0077ff;}
+  .btn-vk:hover{background:#0077ff;color:#fff;}
+  .btn-ig{background:#fce8f3;border-color:#e1306c;color:#e1306c;}
+  .btn-ig:hover{background:#e1306c;color:#fff;}
+  .btn-max{background:#fff3e8;border-color:#ff6d00;color:#ff6d00;}
+  .btn-max:hover{background:#ff6d00;color:#fff;}
+
+  /* ══ STATS ══ */
+  .period-bar{display:flex;align-items:center;gap:10px;margin-bottom:24px;flex-wrap:wrap;}
+  .period-label{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;white-space:nowrap;}
+  .period-btns{display:flex;gap:6px;flex-wrap:wrap;}
+  .period-btn{padding:7px 16px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;font-weight:700;cursor:pointer;background:var(--surface);color:var(--muted);transition:all 0.2s;font-family:'Manrope',sans-serif;}
+  .period-btn:hover{border-color:var(--accent2);color:var(--text);}
+  .period-btn.active{background:var(--accent-light);color:var(--accent);border-color:rgba(37,99,235,0.35);}
+  .period-custom{display:flex;align-items:center;gap:6px;margin-left:4px;}
+  .period-custom input{padding:7px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;font-family:'Manrope',sans-serif;outline:none;background:var(--surface);color:var(--text);transition:border-color 0.2s;}
+  .period-custom input:focus{border-color:var(--accent);}
+  .period-custom span{font-size:12px;color:var(--muted);}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+  .kpi-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow);transition:all 0.2s;}
+  .kpi-card:hover{border-color:var(--accent2);transform:translateY(-2px);box-shadow:var(--shadow-hover);}
+  .kpi-icon{font-size:22px;margin-bottom:10px;}
+  .kpi-label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;}
+  .kpi-value{font-size:28px;font-weight:800;font-family:'Playfair Display',serif;letter-spacing:-0.5px;line-height:1;}
+  .kpi-sub{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4;}
+  .kpi-card.kv-blue .kpi-value{color:var(--accent);}
+  .kpi-card.kv-green .kpi-value{color:var(--done);}
+  .kpi-card.kv-orange .kpi-value{color:var(--orange);}
+  .kpi-card.kv-purple .kpi-value{color:#7c3aed;}
+
+  .chart-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px;}
+  .chart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .chart-title{font-size:14px;font-weight:800;}
+  .chart-legend{display:flex;gap:14px;}
+  .chart-legend-item{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--muted);}
+  .chart-legend-dot{width:8px;height:8px;border-radius:50%;}
+  .chart-wrap{position:relative;width:100%;height:180px;}
+  .chart-bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-bottom:0;}
+  .chart-bar-group{display:flex;flex-direction:column;align-items:center;flex:1;gap:3px;}
+  .chart-bar-wrap{display:flex;align-items:flex-end;gap:3px;width:100%;}
+  .chart-bar{border-radius:6px 6px 0 0;transition:all 0.4s ease;cursor:pointer;flex:1;min-width:0;position:relative;}
+  .chart-bar:hover{opacity:0.8;}
+  .chart-bar-label{font-size:10px;color:var(--muted);font-weight:600;text-align:center;margin-top:6px;white-space:nowrap;}
+  .chart-tooltip{
+    position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+    background:var(--text);color:#fff;font-size:11px;font-weight:700;
+    padding:5px 9px;border-radius:7px;white-space:nowrap;pointer-events:none;
+    opacity:0;transition:opacity 0.15s;z-index:10;
+  }
+  .chart-bar:hover .chart-tooltip{opacity:1;}
+  .chart-yaxis{position:absolute;left:0;top:0;height:150px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;}
+  .chart-yline{font-size:10px;color:var(--muted);font-weight:600;text-align:right;padding-right:8px;line-height:1;}
+
+  .payouts-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:22px;box-shadow:var(--shadow);}
+  .payouts-head{font-size:14px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+  .payouts-total{font-size:12px;font-weight:700;color:var(--done);background:var(--done-light);padding:5px 12px;border-radius:99px;}
+  .payout-row{display:grid;grid-template-columns:110px 1fr 1fr auto;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;margin-bottom:6px;transition:background 0.15s;}
+  .payout-row:hover{background:var(--bg);}
+  .payout-row.header{background:var(--bg);border-radius:9px;margin-bottom:10px;}
+  .payout-row.header span{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;}
+  .payout-date{font-size:13px;font-weight:700;font-family:monospace;}
+  .payout-client{font-size:13px;font-weight:600;}
+  .payout-niche{font-size:12px;color:var(--muted);}
+  .payout-check{font-size:13px;font-weight:700;color:var(--muted);}
+  .payout-amount{font-size:14px;font-weight:800;color:var(--done);text-align:right;}
+  .payout-empty{text-align:center;padding:32px;color:var(--muted);font-size:13px;}
+
+  /* ══ RESPONSIVE ══ */
+  @media(max-width:768px){
+    .kpi-grid{grid-template-columns:1fr 1fr;}
+    .payout-row{grid-template-columns:90px 1fr auto;}
+    .payout-niche,.payout-check{display:none;}
+  }
+    .app-header,.nav-tabs,.content{padding-left:16px;padding-right:16px;}
+    .grid2{grid-template-columns:1fr;}
+    .detail-body{grid-template-columns:1fr;}
+    .info-grid{grid-template-columns:1fr;}
+    .stats-bar{grid-template-columns:1fr 1fr;}
+    .header-username,.header-sub{display:none;}
+    .form-footer{flex-direction:column;gap:12px;align-items:flex-start;}
+    .btn-submit{width:100%;justify-content:center;}
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast">
+  <span class="toast-icon">✅</span>
+  <span id="toast-msg">Готово</span>
+</div>
+
+<!-- ════════════════════ SCREEN: LOGIN ════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">М</div>
+      <div class="login-logo-text">
+        <div class="login-logo-brand">Мануфактура</div>
+        <div class="login-logo-sub">Партнёрский кабинет</div>
+      </div>
+    </div>
+    <h2>Добро пожаловать</h2>
+    <p>Войдите, чтобы отправлять заявки на клиентов и отслеживать их статус в amoCRM</p>
+    <div id="login-error" class="login-error">⚠️ Неверный email или пароль</div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="partner@company.ru" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Пароль</label>
+      <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Войти в кабинет →</button>
+    <div class="login-hint">Демо: <b>partner@manufa.ru</b> / <b>manufaktura</b></div>
+  </div>
+</div>
+
+<!-- ════════════════════ SCREEN: APP ════════════════════ -->
+<div id="screen-app" class="screen">
+
+  <header class="app-header">
+    <div class="header-logo">
+      <div class="header-logo-icon">М</div>
+      <div>
+        <div class="header-brand">Мануфактура</div>
+        <div class="header-sub">Партнёрский кабинет</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-user">
+        <div class="avatar" id="user-avatar">ИП</div>
+        <span class="header-username" id="user-name">Иван Петров</span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Выйти</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <div class="nav-tab active" id="tab-btn-new" onclick="switchTab('new', this)">
+      ✚ Новая заявка
+    </div>
+    <div class="nav-tab" id="tab-btn-deals" onclick="switchTab('deals', this)">
+      📋 Мои сделки
+      <span class="nav-badge" id="nav-badge">3</span>
+    </div>
+    <div class="nav-tab" id="tab-btn-stats" onclick="switchTab('stats', this)">
+      📊 Статистика
+    </div>
+    <div class="nav-tab" id="tab-btn-info" onclick="switchTab('info', this)">
+      💡 О программе
+    </div>
+  </nav>
+
+  <main class="content">
+
+    <!-- ══ TAB: НОВАЯ ЗАЯВКА ══ -->
+    <div id="panel-new" class="tab-panel active">
+      <div class="card card-lg">
+        <div class="card-title">
+          <span class="card-title-icon">👤</span>
+          Передать клиента в Мануфактуру
+        </div>
+        <div class="highlight-box" style="margin-bottom:22px">
+          <p>Заполните данные клиента — мы <strong>свяжемся с ним сами</strong>, проведём переговоры и настроим amoCRM под ключ. Вы получаете <strong>20% от чека</strong> без каких-либо доработок с вашей стороны 🚀</p>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label>Имя клиента <span class="field-req">*</span></label>
+            <input type="text" id="f-name" placeholder="Иван Петров">
+          </div>
+          <div class="field">
+            <label>Телефон <span class="field-req">*</span></label>
+            <input type="tel" id="f-phone" placeholder="+7 900 000-00-00">
+          </div>
+          <div class="field">
+            <label>Email клиента</label>
+            <input type="email" id="f-email" placeholder="client@company.ru">
+          </div>
+          <div class="field">
+            <label>Компания / бизнес</label>
+            <input type="text" id="f-company" placeholder="ООО «Компания»">
+          </div>
+          <div class="field">
+            <label>Ниша / сфера бизнеса <span class="field-req">*</span></label>
+            <select id="f-niche">
+              <option value="">— выберите —</option>
+              <option>Строительство и ремонт</option>
+              <option>Оптовая торговля</option>
+              <option>Розничная торговля</option>
+              <option>Онлайн-образование</option>
+              <option>Недвижимость</option>
+              <option>Автосервис / автобизнес</option>
+              <option>Медицина и стоматология</option>
+              <option>Юридические услуги</option>
+              <option>Финансы и бухгалтерия</option>
+              <option>Производство</option>
+              <option>Другое</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Размер отдела продаж</label>
+            <select id="f-team">
+              <option value="">— выберите —</option>
+              <option>1 человек (собственник)</option>
+              <option>2–5 менеджеров</option>
+              <option>6–15 менеджеров</option>
+              <option>16+ менеджеров</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Откуда клиент</label>
+            <select id="f-source">
+              <option>Тёплый круг (личное знакомство)</option>
+              <option>Лотерея / розыгрыш</option>
+              <option>Авито</option>
+              <option>Нетворкинг / мероприятие</option>
+              <option>Telegram / ВКонтакте чаты</option>
+              <option>Реферал от другого клиента</option>
+              <option>Другое</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Выявленная боль</label>
+            <select id="f-pain">
+              <option value="">— выберите (если определили) —</option>
+              <option>Теряются заявки / лиды</option>
+              <option>Хаос в коммуникациях между менеджерами</option>
+              <option>Нет контроля продаж / отчётов</option>
+              <option>Менеджеры не дожимают клиентов</option>
+              <option>Бизнес не готов к росту / масштабированию</option>
+              <option>Несколько болей сразу</option>
+            </select>
+          </div>
+          <div class="field field-full">
+            <label>Комментарий (контекст, договорённости, особенности)</label>
+            <textarea id="f-comment" placeholder="Например: клиент сам спросил про CRM, уже смотрел Битрикс. Есть 4 менеджера, заявки теряются в WhatsApp..."></textarea>
+          </div>
+        </div>
+        <div class="form-footer">
+          <div class="form-note">Поля со <span class="field-req">*</span> обязательны. Остальные помогут нам подготовиться к звонку.</div>
+          <button class="btn-submit" onclick="submitRequest()">
+            📨 Передать клиента
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: МОИ СДЕЛКИ ══ -->
+    <div id="panel-deals" class="tab-panel">
+      <div class="stats-bar" id="stats-bar"></div>
+      <div class="deals-toolbar">
+        <div class="deals-count" id="deals-count">Загрузка...</div>
+        <div class="filter-group">
+          <button class="filter-btn active" onclick="filterDeals('all',this)">Все</button>
+          <button class="filter-btn" onclick="filterDeals('new',this)">Новые</button>
+          <button class="filter-btn" onclick="filterDeals('progress',this)">В работе</button>
+          <button class="filter-btn" onclick="filterDeals('win',this)">Закрытые</button>
+        </div>
+      </div>
+      <div id="deals-list"></div>
+    </div>
+
+    <!-- ══ PANEL: DETAIL ══ -->
+    <div id="panel-detail" class="tab-panel">
+      <button class="detail-back" onclick="backToDeals()">← Мои сделки</button>
+      <div id="detail-content"></div>
+    </div>
+
+    <!-- ══ TAB: О ПРОГРАММЕ ══ -->
+    <div id="panel-info" class="tab-panel">
+      <div class="card card-lg" style="margin-bottom:16px">
+        <div class="card-title"><span class="card-title-icon">🏭</span>Как работает партнёрская программа</div>
+        <div class="highlight-box">
+          <p><strong>Мануфактура</strong> — топовый интегратор amoCRM для компаний с отделами продаж от 1 человека. Настраиваем систему, чтобы лиды не терялись, а продажи росли 📈</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:11px;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:14px;padding:18px;color:#fff;text-align:center;box-shadow:0 4px 20px rgba(37,99,235,0.25)">
+            <div style="font-size:11px;opacity:0.8;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Чек клиента</div>
+            <div style="font-size:24px;font-weight:800;font-family:'Playfair Display',serif">40–120 тыс.</div>
+            <div style="font-size:11px;opacity:0.75;margin-top:3px">рублей за внедрение amoCRM</div>
+          </div>
+          <div style="background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:14px;padding:18px;color:#fff;text-align:center;box-shadow:0 4px 20px rgba(37,99,235,0.25)">
+            <div style="font-size:11px;opacity:0.8;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Ваша доля</div>
+            <div style="font-size:24px;font-weight:800;font-family:'Playfair Display',serif">8–24 тыс.</div>
+            <div style="font-size:11px;opacity:0.75;margin-top:3px">пассивно — без встреч и доработок</div>
+          </div>
+          <div style="background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:14px;padding:18px;color:#fff;text-align:center;box-shadow:0 4px 20px rgba(37,99,235,0.25)">
+            <div style="font-size:11px;opacity:0.8;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">2–3 клиента</div>
+            <div style="font-size:24px;font-weight:800;font-family:'Playfair Display',serif">~50 тыс.</div>
+            <div style="font-size:11px;opacity:0.75;margin-top:3px">пассивно в кармане 🔥</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px">
+          <div style="display:flex;gap:13px;align-items:flex-start;padding:13px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;box-shadow:var(--shadow)">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--accent-light);border:2px solid var(--accent);color:var(--accent);font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+            <div><div style="font-size:13px;font-weight:800;margin-bottom:3px">Вы находите клиента</div><div style="font-size:12px;color:var(--muted);line-height:1.55">Предприниматель с отделом продаж, у которого хаос или нет системы — ваша аудитория.</div></div>
+          </div>
+          <div style="display:flex;gap:13px;align-items:flex-start;padding:13px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;box-shadow:var(--shadow)">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--accent-light);border:2px solid var(--accent);color:var(--accent);font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+            <div><div style="font-size:13px;font-weight:800;margin-bottom:3px">Передаёте заявку здесь</div><div style="font-size:12px;color:var(--muted);line-height:1.55">Заполняете форму — заявка сразу попадает в amoCRM нашего менеджера.</div></div>
+          </div>
+          <div style="display:flex;gap:13px;align-items:flex-start;padding:13px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;box-shadow:var(--shadow)">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--accent-light);border:2px solid var(--accent);color:var(--accent);font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
+            <div><div style="font-size:13px;font-weight:800;margin-bottom:3px">Мануфактура делает всё остальное</div><div style="font-size:12px;color:var(--muted);line-height:1.55">Звоним клиенту, проводим демо, заключаем договор и настраиваем систему под ключ.</div></div>
+          </div>
+          <div style="display:flex;gap:13px;align-items:flex-start;padding:13px;background:var(--done-light);border:1.5px solid rgba(22,163,74,0.3);border-radius:12px;box-shadow:var(--shadow)">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--done);color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">💰</div>
+            <div><div style="font-size:13px;font-weight:800;margin-bottom:3px;color:var(--done)">Вы получаете выплату</div><div style="font-size:12px;color:var(--muted);line-height:1.55">После закрытия сделки — 20% от чека без каких-либо дополнительных действий с вашей стороны.</div></div>
+          </div>
+        </div>
+        <div class="highlight-box green">
+          <p><strong>Почему это работает?</strong> Компании с amoCRM увеличивают продажи на 30–50% в первые месяцы. Ни риска, ни вложений — только профит 😎</p>
+        </div>
+      </div>
+      <div class="card card-lg">
+        <div class="card-title"><span class="card-title-icon">📡</span>Подпишитесь на наши соцсети</div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:4px">Кейсы, советы по продажам и разборы внедрений — чтобы лучше знать продукт и убеждать клиентов 👇</p>
+        <div class="social-links">
+          <a class="social-btn btn-tg" href="https://t.me/manufateam" target="_blank">✈️ Telegram</a>
+          <a class="social-btn btn-max" href="https://max.ru/id616270571979_biz" target="_blank">🟠 Max</a>
+          <a class="social-btn btn-ig" href="https://instagram.com/manufateam" target="_blank">📸 Instagram</a>
+          <a class="social-btn btn-vk" href="https://vk.com/manufateam" target="_blank">🔵 ВКонтакте</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: СТАТИСТИКА ══ -->
+    <div id="panel-stats" class="tab-panel">
+
+      <!-- Period picker -->
+      <div class="period-bar">
+        <span class="period-label">Период:</span>
+        <div class="period-btns">
+          <button class="period-btn" onclick="setPeriod('week',this)">Неделя</button>
+          <button class="period-btn active" onclick="setPeriod('month',this)">Месяц</button>
+          <button class="period-btn" onclick="setPeriod('quarter',this)">Квартал</button>
+          <button class="period-btn" onclick="setPeriod('year',this)">Год</button>
+          <button class="period-btn" onclick="setPeriod('all',this)">Всё время</button>
+        </div>
+        <div class="period-custom">
+          <input type="date" id="date-from" onchange="setPeriod('custom',null)">
+          <span>—</span>
+          <input type="date" id="date-to" onchange="setPeriod('custom',null)">
+        </div>
+      </div>
+
+      <!-- KPI cards -->
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <!-- Bar chart -->
+      <div class="chart-card">
+        <div class="chart-head">
+          <div class="chart-title">Выплаты по месяцам</div>
+          <div class="chart-legend">
+            <div class="chart-legend-item"><div class="chart-legend-dot" style="background:var(--done)"></div>Выплачено</div>
+            <div class="chart-legend-item"><div class="chart-legend-dot" style="background:var(--orange)"></div>Ожидается</div>
+          </div>
+        </div>
+        <div id="chart-container"></div>
+      </div>
+
+      <!-- Payouts table -->
+      <div class="payouts-card">
+        <div class="payouts-head">
+          История выплат
+          <span class="payouts-total" id="payouts-total-badge">Итого: 0 ₽</span>
+        </div>
+        <div class="payout-row header">
+          <span>Дата</span>
+          <span>Клиент</span>
+          <span>Ниша</span>
+          <span style="text-align:right">Выплата</span>
+        </div>
+        <div id="payouts-list"></div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ═════ DATA ═════ */
+const DEMO = { email:'partner@manufa.ru', pass:'manufaktura', name:'Иван Петров', initials:'ИП' };
+
+let allDeals = [
+  {
+    id:'MNF-1042', client:'Сергей Волков', phone:'+7 916 234-11-00',
+    email:'volkov@mail.ru', company:'ООО «СтройМонтаж»',
+    niche:'Строительство и ремонт', team:'6–15 менеджеров',
+    source:'Тёплый круг', pain:'Теряются заявки / лиды',
+    comment:'Клиент жаловался, что заявки с сайта теряются. Смотрел Битрикс24, но не знает что выбрать.',
+    status:'progress', date:'19 мая 2026', dateISO:'2026-05-19',
+    checkAmount:80000, payoutAmount:16000, payoutDate:null,
+    timeline:[
+      {label:'Заявка принята',time:'19 мая, 10:32',state:'done',comment:'Заявка зарегистрирована в amoCRM. Назначен ответственный менеджер.'},
+      {label:'Звонок клиенту',time:'19 мая, 14:15',state:'done',comment:'Состоялся первичный звонок. Клиент заинтересован, запросил презентацию.'},
+      {label:'В работе',time:'20 мая, 09:00',state:'active',comment:'Проводится демо-показ системы. Идут переговоры по условиям.'},
+      {label:'Договор',time:'—',state:'pending',comment:null},
+      {label:'Внедрение завершено',time:'—',state:'pending',comment:null},
+    ]
+  },
+  {
+    id:'MNF-1038', client:'Анна Морозова', phone:'+7 903 512-88-41',
+    email:'morozova@yandex.ru', company:'Онлайн-школа «ПрогрессEDU»',
+    niche:'Онлайн-образование', team:'2–5 менеджеров',
+    source:'Лотерея / розыгрыш', pain:'Менеджеры не дожимают клиентов',
+    comment:'',
+    status:'win', date:'12 мая 2026', dateISO:'2026-05-12',
+    checkAmount:65000, payoutAmount:13000, payoutDate:'2026-05-16',
+    timeline:[
+      {label:'Заявка принята',time:'12 мая, 11:00',state:'done',comment:null},
+      {label:'Звонок клиенту',time:'12 мая, 15:30',state:'done',comment:null},
+      {label:'В работе',time:'13 мая, 10:00',state:'done',comment:'Клиент одобрен, подписал договор.'},
+      {label:'Договор',time:'14 мая, 13:00',state:'done',comment:'Договор подписан. Чек внедрения: 65 000 ₽.'},
+      {label:'Внедрение завершено',time:'16 мая, 09:45',state:'done',comment:'🎉 Настройка завершена. Ваше вознаграждение: 13 000 ₽ — начислено.'},
+    ]
+  },
+  {
+    id:'MNF-1021', client:'Дмитрий Козлов', phone:'+7 926 000-77-22',
+    email:'', company:'Автосервис «АвтоПрофи»',
+    niche:'Автосервис / автобизнес', team:'1 человек (собственник)',
+    source:'Авито', pain:'Нет контроля продаж / отчётов',
+    comment:'Владелец небольшого автосервиса. Всё ведёт в блокноте, клиентов теряет.',
+    status:'new', date:'26 мая 2026', dateISO:'2026-05-26',
+    checkAmount:null, payoutAmount:null, payoutDate:null,
+    timeline:[
+      {label:'Заявка принята',time:'26 мая, 08:14',state:'done',comment:'Заявка получена. Менеджер свяжется с клиентом в течение 2 часов.'},
+      {label:'Звонок клиенту',time:'—',state:'active',comment:null},
+      {label:'В работе',time:'—',state:'pending',comment:null},
+      {label:'Договор',time:'—',state:'pending',comment:null},
+      {label:'Внедрение завершено',time:'—',state:'pending',comment:null},
+    ]
+  },
+  /* ── historical demo deals for chart ── */
+  {
+    id:'MNF-0997', client:'Павел Иванов', phone:'+7 911 100-22-33',
+    email:'ivanov@opt.ru', company:'Опт-Трейд', niche:'Оптовая торговля',
+    team:'6–15 менеджеров', source:'Тёплый круг', pain:'Нет контроля продаж / отчётов',
+    comment:'', status:'win', date:'14 апр 2026', dateISO:'2026-04-14',
+    checkAmount:95000, payoutAmount:19000, payoutDate:'2026-04-21',
+    timeline:[
+      {label:'Заявка принята',time:'14 апр, 09:00',state:'done',comment:null},
+      {label:'Звонок клиенту',time:'14 апр, 12:00',state:'done',comment:null},
+      {label:'В работе',time:'15 апр, 10:00',state:'done',comment:null},
+      {label:'Договор',time:'18 апр, 14:00',state:'done',comment:'Договор подписан. Чек внедрения: 95 000 ₽.'},
+      {label:'Внедрение завершено',time:'21 апр, 11:00',state:'done',comment:'🎉 Ваше вознаграждение: 19 000 ₽ — начислено.'},
+    ]
+  },
+  {
+    id:'MNF-0981', client:'Елена Смирнова', phone:'+7 925 300-44-55',
+    email:'smirnova@realt.ru', company:'АН «Горизонт»', niche:'Недвижимость',
+    team:'2–5 менеджеров', source:'Нетворкинг / мероприятие', pain:'Хаос в коммуникациях между менеджерами',
+    comment:'', status:'win', date:'2 апр 2026', dateISO:'2026-04-02',
+    checkAmount:55000, payoutAmount:11000, payoutDate:'2026-04-09',
+    timeline:[
+      {label:'Заявка принята',time:'2 апр, 10:00',state:'done',comment:null},
+      {label:'Звонок клиенту',time:'2 апр, 15:00',state:'done',comment:null},
+      {label:'В работе',time:'3 апр, 09:00',state:'done',comment:null},
+      {label:'Договор',time:'6 апр, 13:00',state:'done',comment:'Договор подписан. Чек внедрения: 55 000 ₽.'},
+      {label:'Внедрение завершено',time:'9 апр, 10:00',state:'done',comment:'🎉 Ваше вознаграждение: 11 000 ₽ — начислено.'},
+    ]
+  },
+  {
+    id:'MNF-0963', client:'Роман Петренко', phone:'+7 999 500-66-77',
+    email:'', company:'МедКлиника «Здоровье»', niche:'Медицина и стоматология',
+    team:'2–5 менеджеров', source:'Telegram / ВКонтакте чаты', pain:'Теряются заявки / лиды',
+    comment:'', status:'win', date:'18 мар 2026', dateISO:'2026-03-18',
+    checkAmount:70000, payoutAmount:14000, payoutDate:'2026-03-25',
+    timeline:[
+      {label:'Заявка принята',time:'18 мар, 11:00',state:'done',comment:null},
+      {label:'Звонок клиенту',time:'18 мар, 14:00',state:'done',comment:null},
+      {label:'В работе',time:'19 мар, 09:00',state:'done',comment:null},
+      {label:'Договор',time:'22 мар, 12:00',state:'done',comment:'Договор подписан. Чек внедрения: 70 000 ₽.'},
+      {label:'Внедрение завершено',time:'25 мар, 10:00',state:'done',comment:'🎉 Ваше вознаграждение: 14 000 ₽ — начислено.'},
+    ]
+  },
+  {
+    id:'MNF-0941', client:'Татьяна Ковалёва', phone:'+7 903 700-88-99',
+    email:'kovaleva@edu.ru', company:'Школа программирования', niche:'Онлайн-образование',
+    team:'1 человек (собственник)', source:'Авито', pain:'Бизнес не готов к росту',
+    comment:'', status:'win', date:'5 мар 2026', dateISO:'2026-03-05',
+    checkAmount:40000, payoutAmount:8000, payoutDate:'2026-03-12',
+    timeline:[
+      {label:'Заявка принята',time:'5 мар, 10:00',state:'done',comment:null},
+      {label:'Звонок клиенту',time:'5 мар, 14:00',state:'done',comment:null},
+      {label:'В работе',time:'6 мар, 09:00',state:'done',comment:null},
+      {label:'Договор',time:'9 мар, 11:00',state:'done',comment:'Договор подписан. Чек внедрения: 40 000 ₽.'},
+      {label:'Внедрение завершено',time:'12 мар, 09:00',state:'done',comment:'🎉 Ваше вознаграждение: 8 000 ₽ — начислено.'},
+    ]
+  }
+];
+
+let currentFilter = 'all';
+
+/* ═════ HELPERS ═════ */
+const STATUS = {
+  new:      {label:'Новая',       cls:'badge-new'},
+  progress: {label:'В работе',    cls:'badge-progress'},
+  win:      {label:'Закрыта ✓',   cls:'badge-win'},
+  loss:     {label:'Отказ',       cls:'badge-loss'},
+};
+
+function badge(s){
+  const x=STATUS[s]||STATUS.new;
+  return `<span class="badge ${x.cls}"><span class="badge-dot"></span>${x.label}</span>`;
+}
+
+function plural(n){
+  if(n%10===1&&n%100!==11)return 'сделка';
+  if([2,3,4].includes(n%10)&&![12,13,14].includes(n%100))return 'сделки';
+  return 'сделок';
+}
+
+/* ═════ AUTH ═════ */
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value.trim();
+  const err=document.getElementById('login-error');
+  if(email===DEMO.email&&pass===DEMO.pass){
+    err.style.display='none';
+    document.getElementById('user-avatar').textContent=DEMO.initials;
+    document.getElementById('user-name').textContent=DEMO.name;
+    document.getElementById('screen-login').classList.remove('active');
+    document.getElementById('screen-app').classList.add('active');
+    renderDeals();
+  } else {
+    err.style.display='block';
+  }
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&document.getElementById('screen-login').classList.contains('active'))doLogin();
+});
+
+function doLogout(){
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+  document.getElementById('login-error').style.display='none';
+}
+
+/* ═════ TABS ═════ */
+function switchTab(name,el){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['new','deals','detail','info','stats'].forEach(p=>{
+    document.getElementById('panel-'+p).classList.remove('active');
+  });
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='deals')renderDeals();
+  if(name==='stats')renderStats();
+}
+
+function showPanel(name){
+  ['new','deals','detail','info','stats'].forEach(p=>{
+    document.getElementById('panel-'+p).classList.remove('active');
+  });
+  document.getElementById('panel-'+name).classList.add('active');
+}
+
+/* ═════ PERIOD ═════ */
+let currentPeriod = 'month';
+
+function setPeriod(period, el){
+  if(el){
+    document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
+    el.classList.add('active');
+  }
+  currentPeriod = period;
+  renderStats();
+}
+
+function getPeriodDates(){
+  const now = new Date('2026-05-26');
+  let from, to = new Date('2026-05-26');
+  if(currentPeriod==='week'){ from=new Date(now); from.setDate(from.getDate()-7); }
+  else if(currentPeriod==='month'){ from=new Date(now); from.setDate(1); }
+  else if(currentPeriod==='quarter'){ from=new Date(now); from.setMonth(from.getMonth()-2); from.setDate(1); }
+  else if(currentPeriod==='year'){ from=new Date(now); from.setMonth(0); from.setDate(1); }
+  else if(currentPeriod==='all'){ from=new Date('2020-01-01'); }
+  else if(currentPeriod==='custom'){
+    const df=document.getElementById('date-from').value;
+    const dt=document.getElementById('date-to').value;
+    from=df?new Date(df):new Date('2020-01-01');
+    to=dt?new Date(dt):new Date('2026-12-31');
+  }
+  return {from, to};
+}
+
+function inPeriod(dateISO){
+  const {from,to}=getPeriodDates();
+  const d=new Date(dateISO);
+  return d>=from && d<=to;
+}
+
+function fmt(n){ return n.toLocaleString('ru-RU'); }
+
+/* ═════ STATS RENDER ═════ */
+function renderStats(){
+  const {from,to}=getPeriodDates();
+  const periodDeals = allDeals.filter(d=>inPeriod(d.dateISO));
+
+  // KPI
+  const totalDeals  = periodDeals.length;
+  const paidOut     = periodDeals.filter(d=>d.payoutDate).reduce((s,d)=>s+d.payoutAmount,0);
+  const inWorkPayout= allDeals.filter(d=>d.status==='progress'&&d.payoutAmount).reduce((s,d)=>s+d.payoutAmount,0);
+  const convRate    = totalDeals>0?Math.round(periodDeals.filter(d=>d.status==='win').length/totalDeals*100):0;
+
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="kpi-card kv-blue">
+      <div class="kpi-icon">📨</div>
+      <div class="kpi-label">Передано сделок</div>
+      <div class="kpi-value">${totalDeals}</div>
+      <div class="kpi-sub">за выбранный период</div>
+    </div>
+    <div class="kpi-card kv-green">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-label">Получено вознаграждений</div>
+      <div class="kpi-value">${fmt(paidOut)} ₽</div>
+      <div class="kpi-sub">${periodDeals.filter(d=>d.payoutDate).length} выплат за период</div>
+    </div>
+    <div class="kpi-card kv-orange">
+      <div class="kpi-icon">⏳</div>
+      <div class="kpi-label">Потенциально в работе</div>
+      <div class="kpi-value">${fmt(inWorkPayout)} ₽</div>
+      <div class="kpi-sub">сделки на этапе «В работе»</div>
+    </div>
+    <div class="kpi-card kv-purple">
+      <div class="kpi-icon">🎯</div>
+      <div class="kpi-label">Конверсия в оплату</div>
+      <div class="kpi-value">${convRate}%</div>
+      <div class="kpi-sub">закрытых из переданных</div>
+    </div>
+  `;
+
+  renderChart();
+  renderPayoutsTable();
+}
+
+/* ═════ CHART ═════ */
+function renderChart(){
+  // Build monthly buckets for last 6 months
+  const months = [];
+  const base = new Date('2026-05-01');
+  for(let i=5;i>=0;i--){
+    const d=new Date(base);
+    d.setMonth(d.getMonth()-i);
+    months.push({
+      key: d.toISOString().slice(0,7),
+      label: d.toLocaleString('ru-RU',{month:'short'}).replace('.',''),
+      paid:0, pending:0
+    });
+  }
+
+  allDeals.forEach(d=>{
+    const mo = d.dateISO.slice(0,7);
+    const bucket = months.find(m=>m.key===mo);
+    if(!bucket)return;
+    if(d.payoutDate && d.payoutAmount) bucket.paid += d.payoutAmount;
+    else if(d.status==='progress' && d.payoutAmount) bucket.pending += d.payoutAmount;
+  });
+
+  const maxVal = Math.max(...months.map(m=>m.paid+m.pending), 1);
+
+  const barsHtml = months.map(m=>{
+    const paidH  = Math.round((m.paid/maxVal)*130);
+    const pendH  = Math.round((m.pending/maxVal)*130);
+    return `
+      <div class="chart-bar-group">
+        <div class="chart-bar-wrap" style="height:130px;align-items:flex-end">
+          ${m.paid>0?`
+          <div class="chart-bar" style="height:${paidH}px;background:var(--done);opacity:0.85">
+            <div class="chart-tooltip">${fmt(m.paid)} ₽</div>
+          </div>`:'<div style="flex:1"></div>'}
+          ${m.pending>0?`
+          <div class="chart-bar" style="height:${pendH}px;background:var(--orange);opacity:0.75">
+            <div class="chart-tooltip">~${fmt(m.pending)} ₽</div>
+          </div>`:'<div style="flex:1"></div>'}
+        </div>
+        <div class="chart-bar-label">${m.label}</div>
+      </div>`;
+  }).join('');
+
+  // Y-axis labels
+  const step = Math.ceil(maxVal/4/1000)*1000;
+  let yHtml='';
+  for(let i=4;i>=0;i--){
+    const v=step*i;
+    yHtml+=`<div class="chart-yline">${v>=1000?(v/1000)+'к':v}</div>`;
+  }
+
+  document.getElementById('chart-container').innerHTML=`
+    <div style="display:flex;gap:0;align-items:flex-end">
+      <div style="width:32px;display:flex;flex-direction:column;justify-content:space-between;height:150px;padding-bottom:22px;flex-shrink:0">${yHtml}</div>
+      <div style="flex:1;display:flex;align-items:flex-end;gap:8px;border-bottom:1.5px solid var(--border);padding-bottom:0">${barsHtml}</div>
+    </div>
+  `;
+}
+
+/* ═════ PAYOUTS TABLE ═════ */
+function renderPayoutsTable(){
+  const {from,to}=getPeriodDates();
+  const paid = allDeals
+    .filter(d=>d.payoutDate && inPeriod(d.dateISO))
+    .sort((a,b)=>new Date(b.payoutDate)-new Date(a.payoutDate));
+
+  const total = paid.reduce((s,d)=>s+d.payoutAmount,0);
+  document.getElementById('payouts-total-badge').textContent = 'Итого: '+fmt(total)+' ₽';
+
+  if(!paid.length){
+    document.getElementById('payouts-list').innerHTML=`<div class="payout-empty">За выбранный период выплат нет</div>`;
+    return;
+  }
+
+  document.getElementById('payouts-list').innerHTML = paid.map(d=>{
+    const dt = new Date(d.payoutDate).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});
+    return `
+      <div class="payout-row">
+        <span class="payout-date">${dt}</span>
+        <div>
+          <div class="payout-client">${d.client}</div>
+          <div class="payout-niche" style="font-size:11px;color:var(--muted)">${d.niche}</div>
+        </div>
+        <span class="payout-check" style="font-size:12px;color:var(--muted)">Чек: ${fmt(d.checkAmount)} ₽</span>
+        <span class="payout-amount">+${fmt(d.payoutAmount)} ₽</span>
+      </div>`;
+  }).join('');
+}
+
+/* ═════ DEALS ═════ */
+function filterDeals(f,el){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter=f;
+  renderDeals();
+}
+
+function getFiltered(){
+  if(currentFilter==='all')return allDeals;
+  return allDeals.filter(d=>d.status===currentFilter);
+}
+
+function renderDealsStats(){
+  const t=allDeals.length;
+  const n=allDeals.filter(d=>d.status==='new').length;
+  const p=allDeals.filter(d=>d.status==='progress').length;
+  const w=allDeals.filter(d=>d.status==='win').length;
+  document.getElementById('stats-bar').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Всего заявок</div><div class="stat-value sv-blue">${t}</div><div class="stat-sub">с начала работы</div></div>
+    <div class="stat-card"><div class="stat-label">Новые</div><div class="stat-value sv-muted">${n}</div><div class="stat-sub">ожидают звонка</div></div>
+    <div class="stat-card"><div class="stat-label">В работе</div><div class="stat-value sv-amber">${p}</div><div class="stat-sub">ведут переговоры</div></div>
+    <div class="stat-card"><div class="stat-label">Закрыто</div><div class="stat-value sv-green">${w}</div><div class="stat-sub">успешных сделок</div></div>
+  `;
+  document.getElementById('nav-badge').textContent=t;
+}
+
+function renderDeals(){
+  renderDealsStats();
+  const list=getFiltered();
+  const countEl=document.getElementById('deals-count');
+  const container=document.getElementById('deals-list');
+  countEl.textContent=`${list.length} ${plural(list.length)}`;
+  if(!list.length){
+    container.innerHTML=`
+      <div class="empty-state">
+        <span class="empty-state-icon">📭</span>
+        <h3>Заявок нет</h3>
+        <p>По выбранному фильтру ничего не найдено</p>
+      </div>`;
+    return;
+  }
+  container.innerHTML=list.map(d=>`
+    <div class="deal-card" onclick="openDeal('${d.id}')">
+      <div>
+        <div class="deal-name">${d.client}</div>
+        <div class="deal-meta">
+          <span class="deal-meta-chip">🏢 ${d.company||'—'}</span>
+          <span class="deal-meta-chip">📂 ${d.niche}</span>
+          <span class="deal-meta-chip">📅 ${d.date}</span>
+          <span class="deal-meta-chip">📡 ${d.source}</span>
+        </div>
+      </div>
+      <div class="deal-right">
+        ${badge(d.status)}
+        <span class="deal-id">${d.id}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ═════ DETAIL ═════ */
+function openDeal(id){
+  const d=allDeals.find(x=>x.id===id);
+  if(!d)return;
+  const tlHtml=d.timeline.map(t=>`
+    <div class="tl-item">
+      <div class="tl-dot ${t.state}">${t.state==='done'?'✓':t.state==='active'?'●':''}</div>
+      <div class="tl-body">
+        <div class="tl-label ${t.state}">${t.label}</div>
+        <div class="tl-time">${t.time}</div>
+        ${t.comment?`<div class="tl-comment ${t.state}">${t.comment}</div>`:''}
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-header">
+      <div>
+        <div class="detail-title">${d.client}</div>
+        <div class="detail-id">${d.id} · Заявка от ${d.date}</div>
+      </div>
+      ${badge(d.status)}
+    </div>
+    <div class="detail-body">
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-title" style="font-size:14px"><span>👤</span> Данные клиента</div>
+          <div class="info-grid">
+            <div class="info-cell"><label>Имя</label><span>${d.client}</span></div>
+            <div class="info-cell"><label>Телефон</label><span>${d.phone}</span></div>
+            <div class="info-cell"><label>Email</label><span>${d.email||'—'}</span></div>
+            <div class="info-cell"><label>Компания</label><span>${d.company||'—'}</span></div>
+            <div class="info-cell"><label>Ниша</label><span>${d.niche}</span></div>
+            <div class="info-cell"><label>Отдел продаж</label><span>${d.team||'—'}</span></div>
+            <div class="info-cell"><label>Источник</label><span>${d.source}</span></div>
+            <div class="info-cell"><label>Выявленная боль</label><span style="font-size:12px">${d.pain||'—'}</span></div>
+            ${d.comment?`<div class="info-cell" style="grid-column:1/-1"><label>Комментарий</label><span style="font-size:13px;font-weight:500;line-height:1.55">${d.comment}</span></div>`:''}
+          </div>
+        </div>
+      </div>
+      <div class="timeline-card">
+        <div class="timeline-head">История сделки</div>
+        ${tlHtml}
+      </div>
+    </div>
+  `;
+  showPanel('detail');
+}
+
+function backToDeals(){
+  showPanel('deals');
+  renderDeals();
+}
+
+/* ═════ SUBMIT ═════ */
+function submitRequest(){
+  const name=document.getElementById('f-name').value.trim();
+  const phone=document.getElementById('f-phone').value.trim();
+  const niche=document.getElementById('f-niche').value;
+  if(!name||!phone||!niche){
+    alert('Заполните обязательные поля: Имя клиента, Телефон и Ниша');
+    return;
+  }
+  const now=new Date();
+  const timeStr=now.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+  const n={
+    id:'MNF-'+(1050+allDeals.length),
+    client:name, phone:phone,
+    email:document.getElementById('f-email').value.trim(),
+    company:document.getElementById('f-company').value.trim(),
+    niche:niche,
+    team:document.getElementById('f-team').value||'—',
+    source:document.getElementById('f-source').value,
+    pain:document.getElementById('f-pain').value||'—',
+    comment:document.getElementById('f-comment').value.trim(),
+    status:'new', date:'26 мая 2026',
+    timeline:[
+      {label:'Заявка принята',time:'26 мая, '+timeStr,state:'done',comment:'Заявка поступила в amoCRM. Менеджер свяжется с клиентом в течение 2 часов.'},
+      {label:'Звонок клиенту',time:'—',state:'active',comment:null},
+      {label:'В работе',time:'—',state:'pending',comment:null},
+      {label:'Договор',time:'—',state:'pending',comment:null},
+      {label:'Внедрение завершено',time:'—',state:'pending',comment:null},
+    ]
+  };
+  allDeals.unshift(n);
+  ['f-name','f-phone','f-email','f-company','f-comment'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-niche').value='';
+  document.getElementById('f-team').value='';
+  document.getElementById('f-pain').value='';
+  document.getElementById('f-source').selectedIndex=0;
+  showToast('Заявка '+n.id+' передана в amoCRM!');
+  setTimeout(()=>{
+    currentFilter='all';
+    switchTab('deals',document.getElementById('tab-btn-deals'));
+  },1400);
+}
+
+/* ═════ TOAST ═════ */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>
